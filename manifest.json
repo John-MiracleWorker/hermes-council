@@ -1,0 +1,18 @@
+{
+  "version": "0.5.1",
+  "files": {
+    "SKILL.md": "d9007eb07d6271b71cc2c40a62f8fa1f94367ddf413cdc8f1f1bb6ddc3e207d1",
+    "references/continuity.md": "3b58bb24063e8c7a7e5b8cdf08c22a122f460da9f0c7bb7819c387eee7d6dda0",
+    "references/setup.md": "16b825e8e7140887df1c4332f64d6cbff5ea8a8f94381b8484d541124c532a6c",
+    "references/LICENSE.md": "93023667c4a533759e45467092fcddbd381be889ad581122c3e1a09ee61950e0",
+    "templates/panel.example.json": "04c0d421c8d7a0da6cebb3cd7a2b5db90b2f1dbf3dc8e76546a7434089af1fe9",
+    "templates/room.html": "ab66b80bcb8897d51cc308136de024b7e02a5dd53452b29bc1378ec56098d8fa",
+    "scripts/panel.py": "3ef2b94b8f702061d9fd74f9e36be529e50ecc3d566f683028481dadcd139bfe",
+    "scripts/transport.py": "fbeeddfc86604123932dda9a2dc7ed20a913df2b3d54b5b12d660787590ad6a5",
+    "scripts/council.py": "199ddd87a92bc3a630b530c185665d54cc972d349beb6bd952bee35dd6123579",
+    "scripts/viewer.py": "d6652a3d16fab9b699bf021180b9d960c8e9bf530da1905c98e5202cd0c049e7",
+    "scripts/council_v3.py": "94c3088d9b0e1ddb3ebb9545b935962afcdeb35c5ed311f4bcc609327603bef4",
+    "scripts/council_evidence.py": "f99e0e1791f08f4336f5d1c87c42dc7f57de39af0a98ef605e7b199c3924e20e",
+    "scripts/thread_context.py": "4e449c96e64dd433c7d5ebd9378b8f7c038b68f74a7018be2260f267552be211"
+  }
+}

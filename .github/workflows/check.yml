@@ -1,0 +1,25 @@
+name: Council checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify bundle, test and install into an empty home
+        shell: bash
+        run: |
+          export HERMES_HOME="$RUNNER_TEMP/test-home"
+          python3 -B install.py --check
+          python3 -B -m unittest discover -s tests -v
+          python3 -B build.py --out "$RUNNER_TEMP/artifacts"
+          git diff --exit-code -- manifest.json
+          python3 -B install.py --non-interactive
+          diff -qr council "$HERMES_HOME/skills/council"

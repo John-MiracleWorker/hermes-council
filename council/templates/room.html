@@ -1,0 +1,1636 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="dark" />
+    <title>Council · Debate room</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --bg: #0b0c0f;
+        --panel: #111317;
+        --line: #282b31;
+        --ink: #f0f1f4;
+        --muted: #a3a8b3;
+        --dim: #838996;
+        --mint: #6fdfc1;
+        --mono: 'SFMono-Regular', ui-monospace, Menlo, monospace;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      body {
+        min-width: 275px;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        padding: 0;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition:
+          color 0.15s,
+          background 0.15s,
+          border-color 0.15s;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #a7cdff;
+        outline-offset: 3px;
+      }
+      svg {
+        display: block;
+        flex-shrink: 0;
+      }
+      button svg {
+        pointer-events: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      ::selection {
+        background: #445a76;
+        color: white;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+      }
+      .mono {
+        font: 500 10px/1.35 var(--mono);
+        letter-spacing: 0.115em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .fill {
+        flex: 1;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .wrap {
+        max-width: 1216px;
+        margin: auto;
+        padding: 0 clamp(18px, 5vw, 64px);
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      header .wrap {
+        height: 68px;
+        gap: 10px;
+      }
+      .brand {
+        font-weight: 620;
+        font-size: 19px;
+        letter-spacing: -0.7px;
+        gap: 10px;
+      }
+      .stamp {
+        gap: 7px;
+        color: #b8bfca;
+        letter-spacing: 0.085em;
+        font-size: 10px;
+        margin-left: 7px;
+        border-left: 1px solid #393c44;
+        padding-left: 16px;
+      }
+      .stamp.live {
+        color: var(--mint);
+      }
+      .stamp.warn {
+        color: #ffbe88;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .live .dot {
+        animation: pulse 1.8s ease-in-out infinite;
+      }
+      .textbtn {
+        font-size: 13px;
+        font-weight: 510;
+        min-height: 40px;
+        padding: 0 10px;
+        border-radius: 7px;
+        color: #cfd3dc;
+      }
+      .textbtn:hover:not(:disabled),
+      .icon:hover:not(:disabled) {
+        background: #202329;
+        color: white;
+      }
+      #mode {
+        margin-right: -9px;
+      }
+      .question {
+        padding: clamp(25px, 4.2vw, 48px) 0 clamp(20px, 3.2vw, 36px);
+      }
+      h1 {
+        font:
+          400 clamp(25px, 3.1vw, 37px)/1.19 'Iowan Old Style',
+          Georgia,
+          'Times New Roman',
+          serif;
+        letter-spacing: -0.028em;
+        text-wrap: pretty;
+        max-width: 940px;
+        color: #f1f0ed;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      #premise {
+        margin-top: 12px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--muted);
+        max-width: 900px;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      #expand {
+        font-size: 13px;
+        color: #d2d9e6;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        min-height: 36px;
+      }
+      .notice {
+        font-size: 13px;
+        color: #c8ceda;
+        line-height: 1.55;
+        margin-bottom: 18px;
+        padding: 10px 14px;
+        gap: 12px;
+        background: #15191d;
+        border-radius: 8px;
+        border: 1px solid #2e363c;
+      }
+      .notice .textbtn {
+        flex-shrink: 0;
+        background: #27322f;
+        color: var(--mint);
+      }
+      #room {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+        gap: clamp(26px, 4vw, 52px);
+        align-items: start;
+        padding-bottom: 46px;
+      }
+      .console {
+        overflow: hidden;
+        position: sticky;
+        top: 18px;
+        background: var(--panel);
+        border: 1px solid #2b2e35;
+        border-radius: 16px;
+        box-shadow: 0 10px 32px #0002;
+        container-type: inline-size;
+      }
+      .field {
+        position: relative;
+        background-image: radial-gradient(#282b31 0.75px, transparent 0.9px);
+        background-size: 14px 14px;
+        background-position: center;
+        isolation: isolate;
+      }
+      .field:before,
+      .field:after {
+        content: '';
+        position: absolute;
+        top: 13px;
+        height: 7px;
+        width: 7px;
+        border-top: 1px solid #41454f;
+      }
+      .field:before {
+        left: 13px;
+        border-left: 1px solid #41454f;
+      }
+      .field:after {
+        right: 13px;
+        border-right: 1px solid #41454f;
+      }
+      .stage {
+        aspect-ratio: 480/270;
+        position: relative;
+        max-width: 540px;
+        margin: auto;
+        container-type: inline-size;
+      }
+      .map {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        inset: 0;
+      }
+      .orbit {
+        stroke: #363b45;
+        stroke-width: 1;
+        fill: none;
+      }
+      .flow {
+        animation: send 2s linear infinite;
+        stroke-dasharray: 7 16;
+        stroke-linecap: round;
+      }
+      .seat {
+        position: absolute;
+        top: var(--y);
+        width: calc(29% + 34px);
+        width: calc(29% + 7cqw);
+        min-height: 50px;
+        transform: translateY(-50%);
+        color: var(--c);
+        gap: clamp(7px, 2.3cqw, 13px);
+        border-radius: 10px;
+      }
+      .seat.west {
+        left: 0;
+        justify-content: flex-end;
+        text-align: right;
+      }
+      .seat.east {
+        right: 0;
+        justify-content: flex-end;
+        flex-direction: row-reverse;
+        text-align: left;
+      }
+      .badge {
+        width: 14cqw;
+        height: 14cqw;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        position: relative;
+        background: #15181e;
+        border: 1px solid color-mix(in srgb, var(--c) 42%, #191a1f);
+        box-shadow: inset 0 0 0 4px #101216;
+        flex: none;
+        transition:
+          background 0.25s,
+          box-shadow 0.25s;
+      }
+      .badge svg {
+        width: 59%;
+        height: 59%;
+      }
+      .seat.active .badge {
+        background: color-mix(in srgb, var(--c) 16%, #121419);
+        border-color: var(--c);
+        box-shadow:
+          inset 0 0 0 4px #101216,
+          0 0 0 5px color-mix(in srgb, var(--c) 10%, transparent),
+          0 0 25px color-mix(in srgb, var(--c) 16%, transparent);
+      }
+      .seat.target .badge {
+        border-color: var(--c);
+      }
+      .seat.active .badge:before,
+      .seat.busy .badge:after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        inset: -7px;
+        border: 1px solid var(--c);
+        opacity: 0.45;
+      }
+      .seat.busy .badge:after {
+        border-top-color: transparent;
+        border-bottom-color: transparent;
+        opacity: 0.95;
+        animation: spin 2.1s linear infinite;
+      }
+      .seat:hover:not(:disabled) .badge {
+        background: color-mix(in srgb, var(--c) 24%, #121419);
+        border-color: var(--c);
+      }
+      .seat:disabled {
+        opacity: 1;
+      }
+      .name {
+        max-width: 18cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        display: block;
+        font-size: clamp(12px, 3.25cqw, 16px);
+        letter-spacing: -0.025em;
+        font-weight: 590;
+        color: #e2e5ea;
+      }
+      .role {
+        display: block;
+        font: 500 clamp(9px, 2.6cqw, 11.5px)/1.3 var(--mono);
+        white-space: nowrap;
+        letter-spacing: -0.035em;
+        margin-top: 5px;
+        color: var(--muted);
+      }
+      .active .name,
+      .target .name,
+      .busy .role {
+        color: var(--c);
+      }
+      .problem .role {
+        color: #ffb384;
+      }
+      .bar {
+        transform-origin: 240px 135px;
+      }
+      .anim .bar {
+        animation: beat 1.2s infinite ease-in-out alternate;
+        animation-delay: var(--d);
+      }
+      #scope {font-size:12px; line-height:1.55; color:var(--muted); margin:-6px 0 17px; overflow-wrap:anywhere}
+      .phases.adaptive {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:0}
+      .adaptive .phase {min-height:45px;gap:8px}
+      .focus-note {border-color:var(--mint);color:#d6dee0}
+      .focus-note .mono {color:var(--mint)}
+      .focus-note p {margin-top:5px;color:var(--muted)}
+      .phases {
+        display: flex;
+        gap: 7px;
+        padding: 5px 18px 0;
+        background: var(--panel);
+      }
+      .phase {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+        min-height: 55px;
+        justify-content: center;
+        font-size: clamp(11px, 2.9cqw, 13px);
+        font-weight: 510;
+        color: var(--muted);
+        white-space: nowrap;
+        letter-spacing: -0.02em;
+      }
+      .phase.selected,
+      .phase:hover:not(:disabled) {
+        color: #fff;
+      }
+      .segments {
+        display: flex;
+        gap: 3px;
+      }
+      .segments i {
+        background: #343840;
+        width: 100%;
+        height: 5px;
+        border-radius: 4px;
+      }
+      .segments i.lit {
+        background: var(--c);
+        opacity: 0.55;
+      }
+      .segments .lit.chosen {
+        opacity: 1;
+        box-shadow: 0 0 8px color-mix(in srgb, var(--c) 30%, transparent);
+      }
+      .phase.selected .segments .lit {
+        opacity: 1;
+      }
+      .phase.selected .segments .lit:not(.chosen) {
+        opacity: 0.45;
+      }
+      .playing .segments .chosen {
+        animation: pulse 1.6s infinite;
+      }
+      .controls {
+        padding: 10px 17px 12px;
+        gap: 4px;
+      }
+      .icon {
+        min-height: 40px;
+        min-width: 39px;
+        border-radius: 8px;
+        color: #d4d7df;
+      }
+      .play {
+        font-size: 13px;
+        line-height: 1;
+        height: 37px;
+        padding: 0 14px;
+        min-width: 88px;
+        color: #14151a;
+        background: #edf0f4;
+        font-weight: 630;
+        border-radius: 8px;
+        margin-right: 5px;
+        letter-spacing: -0.015em;
+      }
+      .play:hover:not(:disabled) {
+        background: white;
+      }
+      .count,
+      .speed {
+        font: 500 12px/1 var(--mono);
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.045em;
+      }
+      .count {
+        padding: 0 8px;
+        white-space: nowrap;
+      }
+      .count b {
+        color: #f0f2f6;
+        font-weight: 550;
+      }
+      .speed {
+        padding: 0 5px;
+        min-height: 40px;
+      }
+      option {
+        background: #17191e;
+        color: var(--ink);
+      }
+      .reading {
+        min-width: 0;
+        padding-top: 6px;
+      }
+      .eyebrow {
+        gap: 10px;
+        font-size: 10.5px;
+        letter-spacing: 0.105em;
+        color: #a5acba;
+      }
+      .eyebrow i {
+        width: 19px;
+        height: 1px;
+        background: var(--c);
+      }
+      h2 {
+        font-size: clamp(19px, 2.2vw, 24px);
+        line-height: 1.35;
+        letter-spacing: -0.035em;
+        font-weight: 590;
+        margin: 13px 0 0;
+        text-wrap: balance;
+      }
+      .verb {
+        font-weight: 440;
+        color: var(--muted);
+      }
+      .speaker {
+        color: var(--c);
+        white-space: nowrap;
+      }
+      .prose {
+        font-size: 16px;
+        line-height: 1.66;
+        letter-spacing: 0.002em;
+        color: #d6d9df;
+        overflow-wrap: anywhere;
+        margin-top: 17px;
+        white-space: pre-wrap;
+      }
+      .prose b {
+        color: #f0f0f3;
+        font-weight: 600;
+      }
+      .prose code {
+        font: 0.9em var(--mono);
+        background: #23262d;
+        border-radius: 4px;
+        padding: 1px 3px;
+      }
+      .prose p + p {
+        margin-top: 13px;
+      }
+      .note {
+        border-left: 2px solid #d9be86;
+        padding: 3px 0 3px 13px;
+        font-size: 14px;
+        color: #d7d2c9;
+        margin: 16px 0;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .note .mono {
+        margin-bottom: 5px;
+      }
+      #links {
+        margin-top: 24px;
+      }
+      .related {
+        border-top: 1px solid var(--line);
+        width: 100%;
+        padding: 15px 0;
+        gap: 12px;
+        justify-content: flex-start;
+        text-align: left;
+        color: #a5adbb;
+        font-size: 13px;
+      }
+      .related:last-child {
+        border-bottom: 1px solid var(--line);
+      }
+      .related:hover {
+        color: white;
+      }
+      .related .mini {
+        height: 33px;
+        width: 33px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--c) 9%, var(--panel));
+        color: var(--c);
+        flex: none;
+      }
+      .excerpt {
+        min-width: 0;
+        flex: 1;
+        line-height: 1.5;
+      }
+      .linktitle {
+        color: #e4e7ea;
+        font-weight: 560;
+        font-size: 14px;
+      }
+      .clip {
+        display: block;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+        margin-top: 1px;
+      }
+      .related:hover .linktitle {
+        color: var(--c);
+      }
+      .placeholder {
+        color: var(--muted);
+      }
+      #transcript {
+        max-width: 820px;
+        margin: 0 auto 56px;
+      }
+      .record {
+        padding: 27px 0;
+        border-top: 1px solid var(--line);
+        scroll-margin-top: 15px;
+      }
+      .record h2 {
+        font-size: 19px;
+        margin: 0;
+        flex: 1;
+      }
+      .record .row {
+        gap: 10px;
+      }
+      .record .textbtn {
+        font-size: 12px;
+      }
+      .record .prose {
+        margin-top: 12px;
+      }
+      .section {
+        padding: 11px 0 14px;
+        color: #d8dce4;
+      }
+      .section:not(:first-child) {
+        margin-top: 28px;
+      }
+      .section .mono {
+        font-size: 12px;
+      }
+      .roster {
+        display: flex;
+        gap: 12px 22px;
+        flex-wrap: wrap;
+        margin: 0 0 25px;
+        color: #c3c8d2;
+        font-size: 13px;
+      }
+      .roster .row {
+        gap: 7px;
+      }
+      .roster b {
+        font: 550 12px var(--mono);
+        color: var(--c);
+      }
+      .appear {
+        animation: arrive 0.25s ease-out both;
+      }
+      noscript {
+        display: block;
+        padding: 20px;
+      }
+      @keyframes arrive {
+        from {
+          transform: translateY(3px);
+          opacity: 0.4;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.42;
+        }
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes send {
+        to {
+          stroke-dashoffset: -46;
+        }
+      }
+      @keyframes beat {
+        0% {
+          transform: scaleY(0.45);
+        }
+        60% {
+          transform: scaleY(1.03);
+        }
+        100% {
+          transform: scaleY(0.62);
+        }
+      }
+      @media (max-width: 899px) {
+        .wrap {
+          max-width: 680px;
+          padding: 0 clamp(15px, 4.5vw, 32px);
+        }
+        header .wrap {
+          height: 56px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        .stamp {
+          font-size: 10px;
+        }
+        .question {
+          padding: 23px 0 21px;
+        }
+        h1 {
+          font-size: clamp(23px, 4.7vw, 29px);
+        }
+        #premise {
+          font-size: 13px;
+          margin-top: 9px;
+        }
+        #room {
+          display: block;
+        }
+        .console {
+          position: relative;
+          top: auto;
+        }
+        .reading {
+          margin-top: 23px;
+          padding: 0 2px;
+        }
+        .stage {
+          max-width: 463px;
+        }
+        .controls {
+          padding: 6px 13px 9px;
+        }
+        .phases {
+          padding: 0 14px;
+        }
+        .prose {
+          font-size: 16px;
+          line-height: 1.61;
+          margin-top: 12px;
+        }
+        .icon,
+        .speed,
+        .textbtn,
+        .play {
+          min-height: 44px;
+        }
+        .icon {
+          min-width: 44px;
+        }
+        h2 {
+          margin-top: 9px;
+        }
+      }
+      @media (max-width: 480px) {
+        .brand {
+          gap: 7px;
+        }
+        .stamp {
+          margin-left: 2px;
+          padding-left: 11px;
+        }
+        .textbtn {
+          font-size: 12px;
+        }
+        #mode {
+          padding: 0 6px;
+          margin-right: -5px;
+        }
+        .play {
+          padding: 0 10px;
+          min-width: 77px;
+        }
+        .count {
+          padding: 0 3px;
+          font-size: 11px;
+        }
+        .speed {
+          font-size: 11px;
+          padding: 0;
+        }
+        .controls {
+          gap: 0;
+          padding: 4px 12px 10px;
+        }
+        .phase {
+          gap: 9px;
+          min-height: 45px;
+        }
+        .phases {
+          gap: 5px;
+          padding: 0 12px;
+        }
+        .console {
+          border-radius: 12px;
+        }
+        .prose {
+          font-size: 15.5px;
+        }
+        .question {
+          padding: 19px 0 16px;
+        }
+        .stage {
+          aspect-ratio: 480/282;
+        }
+        .seat {
+          gap: 9px;
+        }
+        .notice {
+          display: block;
+        }
+        .notice .textbtn {
+          margin-top: 6px;
+        }
+        .record {
+          padding: 19px 0;
+        }
+        .record h2 {
+          font-size: 16px;
+        }
+        .record .row {
+          gap: 6px;
+        }
+        .record .textbtn {
+          padding: 0 2px;
+        }
+      }
+      @media (max-width: 355px) {
+        .brand {
+          font-size: 16px;
+        }
+        .brand svg {
+          width: 20px;
+        }
+        .stamp {
+          font-size: 9px;
+        }
+        .count {
+          padding: 0 2px;
+        }
+        .controls {
+          padding-left: 7px;
+          padding-right: 7px;
+        }
+        .icon {
+          min-width: 38px;
+        }
+        .play {
+          min-width: 66px;
+          gap: 4px;
+          padding: 0 7px;
+        }
+        .role {
+          font-size: 8px;
+        }
+        .phase {
+          font-size: 10px;
+        }
+        .phases {
+          gap: 3px;
+          padding: 0 7px;
+        }
+        .seat {
+          gap: 6px;
+        }
+        .wrap {
+          padding: 0 11px;
+        }
+        .speed {
+          max-width: 46px;
+        }
+        #mode svg {
+          display: none;
+        }
+      }
+      .speed {
+        min-width: 48px;
+      }
+      .count {
+        font-size: 13px;
+      }
+      .stamp,
+      .eyebrow {
+        font-size: 11px;
+      }
+      .icon,
+      .textbtn,
+      .speed {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      .stage {
+        aspect-ratio: 480/270;
+      }
+      .phase.selected .segments i.chosen {
+        outline: 1px solid #efefef;
+        outline-offset: 1px;
+      }
+      .phase.selected .segments {
+        gap: 4px;
+      }
+      @media (max-width: 480px) {
+        .count {
+          font-size: 12px;
+          margin-right: 7px;
+        }
+        .speed {
+          min-width: 44px;
+        }
+        .stamp {
+          font-size: 10px;
+        }
+        .seat {
+          gap: 8px;
+        }
+        .role {
+          word-spacing: -1.5px;
+        }
+        .phase.selected .segments {
+          gap: 3px;
+        }
+      }
+      @media (max-width: 355px) {
+        .count {
+          font-size: 11px;
+          margin-right: 3px;
+        }
+        .stamp {
+          font-size: 9px;
+        }
+        .role {
+          font-size: 9px;
+        }
+        .seat {
+          gap: 6px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <div class="brand row">
+          <svg
+            viewBox="0 0 32 32"
+            width="26"
+            height="26"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true"
+          >
+            <rect x="10" y="1.5" width="12" height="29" rx="6" />
+            <rect x="10" y="1.5" width="12" height="29" rx="6" transform="rotate(45 16 16)" />
+            <rect x="10" y="1.5" width="12" height="29" rx="6" transform="rotate(90 16 16)" />
+            <rect x="10" y="1.5" width="12" height="29" rx="6" transform="rotate(135 16 16)" />
+          </svg>
+          Council
+        </div>
+        <div id="stamp" class="stamp row mono" role="status"></div>
+        <span class="fill"></span>
+        <button class="textbtn" id="mode"></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="question">
+        <h1 id="topic"></h1>
+        <p id="premise"></p>
+        <button id="expand" hidden>Full question</button>
+      </section>
+      <div id="scope" hidden></div>
+      <div id="notice" class="row notice" hidden>
+        <div class="fill" role="status" id="status"></div>
+        <button id="follow" class="textbtn" hidden>Jump to live</button>
+      </div>
+      <section id="room">
+        <div class="console">
+          <div class="field">
+            <figure class="stage" id="stage" aria-label="Panel seats and assigned exchanges">
+              <svg aria-hidden="true" class="map" viewBox="0 0 480 270" id="map"></svg>
+              <div id="seats"></div>
+            </figure>
+          </div>
+          <nav class="phases" id="phases" aria-label="Rounds"></nav>
+          <div class="controls row">
+            <button id="play" class="play" title="Play the saved replies in arrival order"></button>
+            <button class="icon" id="prev" title="Previous reply (←)" aria-label="Previous reply"></button>
+            <button class="icon" id="next" title="Next reply (→)" aria-label="Next reply"></button>
+            <span class="fill"></span>
+            <span id="count" class="count"></span>
+            <select
+              id="speed"
+              class="speed"
+              title="Replay pace, seconds per reply"
+              aria-label="Replay pace, seconds per reply"
+            >
+              <option value="4">4s</option>
+              <option value="10" selected>10s</option>
+              <option value="20">20s</option>
+              <option value="40">40s</option>
+            </select>
+          </div>
+        </div>
+        <article class="reading" id="reading" aria-live="polite"></article>
+      </section>
+      <section id="transcript" hidden></section>
+      <noscript>Enable JavaScript to explore this Council transcript.</noscript>
+    </main>
+    <script type="application/json" id="seed">
+      @@COUNCIL_SEED@@
+    </script>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id),
+        seed = JSON.parse($('seed').textContent);
+      let d = seed.data;
+      const colors = {s1:'#bd9bff',s2:'#6fdfc1',s3:'#ffa27c',s4:'#82baff'};
+      const meta = Object.fromEntries(d.panel.map(k=>[k,[d.display[k].label,colors[k],d.display[k].model]]));
+      const names = {
+          opening: 'Opening',
+          cross: 'Cross-exam',
+          rebuttal: 'Rebuttal',
+          synthesis: 'Synthesis',
+        },
+        full = {
+          opening: 'Opening arguments',
+          cross: 'Cross-examination',
+          rebuttal: 'Rebuttals',
+          synthesis: 'Final synthesis',
+        };
+      full.review = 'Moderator checking for unresolved questions';
+      const group = (phase) => phase.replace(/^reply_/, 'probe_');
+      const isProbe = (phase) => phase === 'cross' || phase.startsWith('probe_');
+      function describePlan() {
+        const summary = [];
+        if (d.context) {
+          const {messages, files, images} = d.context;
+          if (d.context.format) summary.push(`Continuity · ${d.lookups || 0} lookups · ${d.context.withheld} withheld`);
+          summary.push(`Thread: ${messages} message${messages===1?'':'s'} · ${files} attachment${files===1?'':'s'}`);
+          if (images) summary.push(`${images} image${images===1?'':'s'} · captions for text-only seats`);
+        }
+        if (d.max_exchanges) {
+          summary.push(`Adaptive · ${d.exchanges.length}/${d.max_exchanges} follow-ups · ${d.used}/${d.cap} calls`);
+          d.exchanges.forEach((_, i) => {
+            const n=i+1;
+            names['probe_'+n] = 'Focus '+n;
+            names['reply_'+n] = 'Reply '+n;
+            full['probe_'+n] = `Follow-up ${n} · Challenge`;
+            full['reply_'+n] = `Follow-up ${n} · Reply`;
+          });
+        }
+        $('scope').hidden = !summary.length;
+        $('scope').textContent = summary.join('   /   ');
+      }
+      const sorted = d.panel.slice().sort((a, b) => d.letters[a].localeCompare(d.letters[b]));
+      const name = (k) => meta[k][0],
+        color = (k) => meta[k][1],
+        letter = (k) => d.letters[k];
+      const node = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+      };
+      const paint = (el, k) => {
+        el.style.setProperty('--c', color(k));
+        return el;
+      };
+      const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+      const marks = {
+        s3:
+          repeat(
+            16,
+            (i) =>
+              `<path transform="rotate(${22.5 * i} 20 20)" d="M19 3 L21.5 ${i % 3 === 0 ? 5 : 3} 21 17 19.2 18Z"/>`,
+          ) + `<circle cx="20" cy="20" r="4"/>`,
+        s1:
+          repeat(
+            3,
+            (i) => `<path transform="rotate(${120 * i} 20 20)" d="M20 1L31 20H25L20 11.4 14.9 20H9Z"/>`,
+          ) + `<path d="M20 15L25 24H15Z"/>`,
+        s2: `<g stroke="currentColor" stroke-width="1.8" fill="none">${repeat(4, (i) => `<ellipse transform="rotate(${45 * i} 20 20)" cx="20" cy="20" rx="7" ry="17"/>`)}</g><circle cx="20" cy="20" r="3"/>`,
+        s4:
+          '<path d="M19 2C20.6 13 24 17 36 19.5 24 21 21 25 19 38 17 26 13 21 2 19.5 13 18 17 14 19 2Z"/><path d="M32 1Q32.8 7 39 8Q33 8.6 32 15Q31 9 25 8Q31 7 32 1Z"/>',
+      };
+      const glyph = (k) =>
+        `<svg viewBox="0 0 40 40" width="22" height="22" aria-hidden="true" fill="currentColor">${marks[k]}</svg>`;
+      const paths = {
+        prev: 'M6 5v14M18 5l-9 7 9 7z',
+        next: 'M18 5v14M6 5l9 7-9 7z',
+        play: 'M6 4l13 8-13 8Z',
+        pause: 'M7 5h3v14H7zM14 5h3v14h-3z',
+        read: 'M4 5h16M4 10h16M4 15h16M4 20h10',
+        back: 'M20 12H4m7-7-7 7 7 7',
+        arrow: 'M4 12h16m-7-7 7 7-7 7',
+      };
+      const icon = (k, n = 17) =>
+        `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="${['play', 'pause'].includes(k) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+      $('prev').innerHTML = icon('prev', 20);
+      $('next').innerHTML = icon('next', 20);
+      // Text is never interpreted as HTML. Keep only basic inline emphasis.
+      function prose(value) {
+        const el = node('div', 'prose');
+        for (const part of value.split(/\n\s*\n/)) {
+          const p = node('p');
+          for (const token of part.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`)/g)) {
+            const tag = token.match(/^\*\*[^*]+\*\*$/)
+              ? 'b'
+              : token.match(/^\*[^*]+\*$/)
+                ? 'em'
+                : token.match(/^`[^`]+`$/)
+                  ? 'code'
+                  : null;
+            const cut = tag === 'b' ? 2 : 1;
+            p.append(tag ? node(tag, '', token.slice(cut, -cut)) : token);
+          }
+          el.append(p);
+        }
+        return el;
+      }
+      let expanded = false;
+      function question() {
+        const text = d.topic,
+          end = text.search(/[?？](?:\s|$)/),
+          cut = end > 0 && end < 200 ? end + 1 : Math.min(text.length, 176);
+        const head = text.slice(0, cut),
+          more = text.slice(cut).trim(),
+          split = /[?？]$/.test(head);
+        const long = (!split && !!more) || more.length > 155 || more.split('\n').length > 2;
+        $('topic').textContent = !split && expanded ? text : head + (more && !split ? '…' : '');
+        $('premise').hidden = !split || !more || (long && !expanded);
+        $('premise').textContent = more;
+        $('expand').hidden = !long;
+        $('expand').textContent = expanded ? 'Show less' : 'Full question';
+        $('expand').setAttribute('aria-expanded', expanded);
+      }
+      $('expand').onclick = () => {
+        expanded = !expanded;
+        question();
+      };
+      question();
+      const events = () => d.events,
+        latest = () => events().length - 1;
+      const watch = seed.watch && location.protocol === 'http:';
+      let following = watch && d.status !== 'complete',
+        playing = false,
+        transcript = false,
+        lost = false,
+        timer = null,
+        initial = true;
+      const intro = events().findIndex((e) => e.phase === 'cross' && e.target === events()[0]?.seat);
+      let idx = following ? latest() : d.status === 'complete' ? Math.max(0, intro) : latest();
+      const donePhase = (p) => events().filter((e) => e.phase === p),
+        by = (p, k) => events().findIndex((e) => e.phase === p && e.seat === k);
+      const points = {
+        2: [
+          [139, 135],
+          [341, 135],
+        ],
+        3: [
+          [139, 65],
+          [341, 135],
+          [139, 205],
+        ],
+        4: [
+          [139, 65],
+          [341, 65],
+          [341, 205],
+          [139, 205],
+        ],
+      }[sorted.length];
+      const pos = (k) => points[sorted.indexOf(k)];
+      function drawMap(e) {
+        const active = e?.seat,
+          target = e?.target,
+          tone = active ? color(active) : '#acbbd0';
+        let g = `<g class="orbit"><circle cx="240" cy="135" r="118" stroke-dasharray="2 5"/><circle cx="240" cy="135" r="105" opacity=".48"/><circle cx="240" cy="135" r="85" opacity=".48"/>${repeat(64, (i) => `<path transform="rotate(${(i * 360) / 64} 240 135)" d="M240 63v${i % 8 ? 3 : 8}"/>`)}<circle cx="240" cy="135" r="56" stroke-dasharray="1 3"/></g>`;
+        for (const k of sorted) {
+          const [x, y] = pos(k);
+          const highlight = e?.phase === 'synthesis' || (!target && k === active);
+          g += `<path d="M${x} ${y} L240 135" stroke="${highlight ? color(k) : '#373d47'}" stroke-width="1.3" ${highlight ? 'class="flow"' : 'stroke-dasharray="2 4"'}/>`;
+        }
+        if (target) {
+          const [x, y] = pos(active),
+            [a, b] = pos(target);
+          let dx = (x + a) / 2 - 240,
+            dy = (y + b) / 2 - 135;
+          const distance = Math.hypot(dx, dy);
+          if (distance < 1) {
+            dy = x < a ? -1 : 1;
+            dx = 0;
+          }
+          const scale = (distance === 0 ? 132 : 54) / (distance || 1);
+          const cx = (x + a) / 2 + dx * scale,
+            cy = (y + b) / 2 + dy * scale;
+          const line = `M${x} ${y} Q${cx} ${cy} ${a} ${b}`;
+          const t = 0.52,
+            u = 1 - t;
+          const px = u * u * x + 2 * u * t * cx + t * t * a,
+            py = u * u * y + 2 * u * t * cy + t * t * b;
+          const theta =
+            (Math.atan2(u * (cy - y) + t * (b - cy), u * (cx - x) + t * (a - cx)) * 180) / Math.PI;
+          g += `<path d="${line}" fill="none" stroke="${tone}" opacity=".44" stroke-width="1.8"/><path d="${line}" class="flow" fill="none" stroke="${tone}" stroke-width="2"/><g transform="translate(${px} ${py}) rotate(${theta})"><circle r="11" fill="#111317"/><path d="M-5 -7L4 0 -5 7" fill="none" stroke="${tone}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+        }
+        g += `<circle cx="240" cy="135" r="39" fill="#14171c" stroke="#363b45"/><circle cx="240" cy="135" r="35" fill="none" stroke="#292f37"/><g fill="${tone}" class="${playing || (d.status === 'live' && !lost && watch) ? 'anim' : ''}">${[7, 13, 24, 14, 31, 21, 11, 18, 7].map((h, i) => `<rect class="bar" style="--d:-${((i * 7) % 11) / 10}s" x="${217 + i * 5.4}" y="${135 - h / 2}" width="3" height="${h}" rx="1.5"/>`).join('')}</g>`;
+        $('map').innerHTML = g;
+      }
+      function drawSeats(e, p) {
+        drawMap(e);
+        const parent = $('seats');
+        for (const k of sorted) {
+          const [x, y] = pos(k);
+          let b = $('seat-' + k);
+          if (!b) {
+            b = paint(node('button'), k);
+            b.id = 'seat-' + k;
+            b.style.setProperty('--y', `${(100 * y) / 270}%`);
+            const info = node('span');
+            info.append(node('span', 'name', name(k)), node('span', 'role'));
+            const mark = node('span', 'badge');
+            mark.innerHTML = glyph(k);
+            b.append(info, mark);
+            parent.append(b);
+          }
+          const busy = watch && !lost && d.working.includes(k),
+            failed = d.failed[k],
+            speaker = e?.seat === k,
+            target = e?.target === k;
+          const i = group(p).startsWith('probe_')
+            ? events().findIndex((x) => group(x.phase) === group(p) && x.seat === k)
+            : by(p, k);
+          let dest = i;
+          if (i < 0) for (let j = 0; j < events().length; j++) if (events()[j].seat === k) dest = j;
+          const role = failed
+            ? 'Error'
+            : busy
+              ? 'Busy'
+              : speaker
+                ? p === 'synthesis'
+                  ? 'Editor'
+                  : 'Floor'
+                : target
+                  ? isProbe(p)
+                    ? 'Target'
+                    : 'Critic'
+                  : i >= 0
+                    ? 'Ready'
+                    : p === 'synthesis' || group(p).startsWith('probe_')
+                      ? 'Panel'
+                      : 'Wait';
+          b.className =
+            'seat ' +
+            (x < 240 ? 'west' : 'east') +
+            (speaker ? ' active' : '') +
+            (target ? ' target' : '') +
+            (busy ? ' busy' : '') +
+            (failed ? ' problem' : '');
+          b.querySelector('.role').textContent = letter(k) + ' · ' + role;
+          b.disabled = dest < 0;
+          b.title =
+            meta[k][2] +
+            ' · ' +
+            (dest < 0 ? failed || role : 'Read ' + full[events()[dest].phase].toLowerCase());
+          b.setAttribute('aria-label', letter(k) + ': ' + b.title);
+          b.setAttribute('aria-pressed', !!speaker);
+          b.onclick = () => choose(dest);
+        }
+      }
+      function phases(p) {
+        p=group(p);
+        $('phases').classList.toggle('adaptive', !!d.exchanges?.length);
+        for (const phase of d.phases) {
+          if (phase.startsWith('reply_')) continue;
+          let btn = $('phase-' + phase);
+          if (!btn) {
+            btn = node('button', 'phase');
+            btn.id = 'phase-' + phase;
+            btn.append(node('span', '', names[phase]), node('span', 'segments'));
+            $('phases').insertBefore(btn, $('phase-synthesis'));
+          }
+          const replies = events().filter((e) => group(e.phase)===phase);
+          btn.disabled = !replies.length;
+          btn.classList.toggle('selected', phase === p);
+          btn.setAttribute('aria-pressed', phase === p);
+          btn.title = full[phase];
+          btn.onclick = () => choose(events().indexOf(replies[0]));
+          const seg = btn.lastChild;
+          seg.replaceChildren();
+          const count = phase === 'synthesis' ? 1 : phase.startsWith('probe_') ? 2 : sorted.length;
+          for (let j = 0; j < count; j++) {
+            const part = node('i'),
+              ev = replies[j];
+            if (ev) {
+              part.className = 'lit' + (ev === events()[idx] ? ' chosen' : '');
+              paint(part, ev.seat);
+            }
+            seg.append(part);
+          }
+        }
+      }
+      function heading(e) {
+        const h = node('h2'),
+          speaker = (k) => paint(node('span', 'speaker', name(k)), k);
+        h.append(speaker(e.seat));
+        if (e.target)
+          h.append(
+            node('span', 'verb', isProbe(e.phase) ? ' challenges ' : ' answers '),
+            speaker(e.target),
+          );
+        else h.append(node('span', 'verb', e.phase === 'synthesis' ? ' weighs the arguments' : ' opens'));
+        return h;
+      }
+      function explain(parent,p) {
+        const pair = group(p).startsWith('probe_') ? d.exchanges[Number(p.split('_')[1])-1] : null;
+        const closing = p==='synthesis' && d.stop;
+        if (!pair && !closing) return;
+        const n=node('div','note focus-note');
+        n.append(node('div','mono',pair?'Why continue?':'Why stop?'));
+        if (pair) n.append(pair.question,node('p','',pair.reason));
+        else n.append(d.stop.reason);
+        parent.append(n);
+      }
+      function note(p) {
+        const n = node('div', 'note');
+        n.append(node('div', 'mono', 'Your challenge'), d.notes[p]);
+        return n;
+      }
+      function link(i, label) {
+        if (i < 0 || i === idx) return;
+        const ev = events()[i],
+          k = ev.seat;
+        const b = paint(node('button', 'related'), k),
+          m = node('span', 'mini');
+        m.innerHTML = glyph(k);
+        const ex = node('span', 'excerpt');
+        ex.append(node('span', 'linktitle', label), node('span', 'clip', ev.text.replace(/[\n*`]+/g, ' ')));
+        b.append(m, ex);
+        b.insertAdjacentHTML('beforeend', icon('arrow', 16));
+        b.onclick = () => choose(i);
+        $('links').append(b);
+      }
+      function read(e, p) {
+        const el = $('reading');
+        el.replaceChildren();
+        if (!e) {
+          el.append(
+            node('div', 'mono', full[p]),
+            node(
+              'h2',
+              '',
+              d.status === 'blocked'
+                ? 'Round interrupted'
+                : d.status === 'ready'
+                  ? 'Waiting for the panel'
+                  : 'Independent answers in progress',
+            ),
+            node(
+              'p',
+              'prose placeholder',
+              'Each opening appears here when it’s ready. The panelists won’t see one another’s arguments until the next round.',
+            ),
+          );
+          return;
+        }
+        const label = paint(node('div', 'eyebrow row mono'), e.seat);
+        label.append(
+          node('i'),
+          full[p] + '  /  ' + letter(e.seat) + (e.target ? ' → ' + letter(e.target) : ''),
+        );
+        el.append(label, heading(e));
+        explain(el,p);
+        if (d.notes[p]) el.append(note(p));
+        el.append(prose(e.text));
+        const links = node('div');
+        links.id = 'links';
+        el.append(links);
+        const k = e.seat,
+          t = e.target,
+          critic = events().findIndex((x) => x.phase === 'cross' && x.target === k);
+        if (p.startsWith('probe_')) {
+          link(by(p.replace('probe_', 'reply_'), t), name(t) + '’s reply');
+          const before=events().slice(0,idx).map((x)=>x.seat).lastIndexOf(t);
+          link(before,name(t)+'’s prior position');
+        }
+        if (p.startsWith('reply_')) link(by(group(p), t),name(t)+'’s challenge');
+        if (p === 'cross') {
+          link(by('rebuttal', t), name(t) + '’s reply');
+          link(by('opening', t), name(t) + '’s opening');
+        }
+        if (p === 'rebuttal') {
+          link(by('cross', t), name(t) + '’s challenge');
+          link(by('opening', k), name(k) + '’s original position');
+        }
+        if (p === 'opening') {
+          if (critic >= 0) link(critic, name(events()[critic].seat) + '’s challenge');
+          link(by('rebuttal', k), name(k) + '’s reply');
+        }
+        if (p === 'synthesis') {
+          for (const member of sorted) {
+            const phase = events().slice(0,idx).reverse().find((x)=>x.seat===member)?.phase || 'opening';
+            link(
+              by(phase, member),
+              letter(member) + ' · ' + name(member) + '’s ' + names[phase].toLowerCase(),
+            );
+          }
+        }
+        el.classList.remove('appear');
+        void el.offsetWidth;
+        el.classList.add('appear');
+      }
+      function showTranscript() {
+        const root = $('transcript');
+        root.replaceChildren();
+        const key = node('div', 'roster');
+        for (const k of sorted) {
+          const row = paint(node('span', 'row'), k);
+          row.append(node('b', '', letter(k)), meta[k][2]);
+          key.append(row);
+        }
+        root.append(key);
+        if (!events().length) root.append(node('p', 'muted', 'No public replies yet.'));
+        for (const p of d.phases) {
+          if (!donePhase(p).length && !d.notes[p]) continue;
+          const section = node('div', 'section');
+          section.append(node('h3', 'mono', full[p]));
+          root.append(section);
+          if (!p.startsWith('reply_')) explain(root,p);
+          if (d.notes[p]) root.append(note(p));
+          for (const e of donePhase(p)) {
+            const i = events().indexOf(e),
+              box = node('article', 'record'),
+              bar = node('div', 'row'),
+              btn = node('button', 'textbtn', 'View in room');
+            btn.insertAdjacentHTML('beforeend', icon('arrow', 14));
+            btn.onclick = () => {
+              transcript = false;
+              choose(i);
+              $('room').scrollIntoView({ block: 'start' });
+            };
+            bar.append(heading(e), btn);
+            box.append(bar, prose(e.text));
+            root.append(box);
+          }
+        }
+      }
+      function status() {
+        const offline = !watch && ['ready', 'live'].includes(d.status),
+          warn = lost || d.status === 'blocked';
+        const stamp = $('stamp');
+        const title = lost
+          ? 'Disconnected'
+          : offline
+            ? 'Snapshot'
+            : {
+                live: 'Live',
+                ready: 'Standby',
+                complete: 'Complete',
+                paused: 'Paused',
+                blocked: 'Blocked',
+              }[d.status];
+        stamp.className = 'stamp row mono' + (warn ? ' warn' : d.status === 'live' && watch ? ' live' : '');
+        if (stamp.textContent !== title) stamp.replaceChildren(node('span', 'dot'), title);
+        let msg = '';
+        if (lost) msg = 'Connection lost. Showing the last received replies. Reconnecting…';
+        else if (offline) msg = 'Saved snapshot. This copy does not receive live updates.';
+        else if (d.status === 'paused') msg = d.pause_reason==='time_slice' ? 'Progress saved. Waiting to resume.' : 'Paused between rounds. Continue the debate in chat.';
+        else if (d.status === 'blocked') msg = 'Round stopped. Check the run in chat.';
+        else if (d.status === 'live')
+          msg =
+            full[d.current] +
+            ' · ' +
+            (d.working.length
+              ? 'Waiting on ' + d.working.map(name).join(', ')
+              : 'Preparing the next dispatch…');
+        if (Object.keys(d.failed).length)
+          msg +=
+            ' ' +
+            Object.entries(d.failed)
+              .map(([k, reason]) => name(k) + ': ' + reason)
+              .join(' · ');
+        $('follow').hidden = !watch || transcript || lost || d.status !== 'live' || latest() < 0;
+        $('follow').textContent = following ? 'Hold this reply' : 'Jump to live';
+        $('notice').hidden = !msg && $('follow').hidden;
+        if ($('status').textContent !== msg) $('status').textContent = msg;
+      }
+      function controls() {
+        const canPlay = events().length > 1;
+        const restart = initial || idx === latest();
+        $('play').title = playing
+          ? 'Pause replay'
+          : restart
+            ? 'Replay from the first opening'
+            : 'Continue playback';
+        $('play').disabled = !canPlay;
+        $('play').innerHTML =
+          icon(playing ? 'pause' : 'play', 14) + (playing ? 'Pause' : restart ? 'Replay' : 'Play');
+        $('prev').disabled = idx < 1;
+        $('next').disabled = idx >= latest();
+        $('speed').disabled = !canPlay;
+        $('count').replaceChildren(
+          node('b', '', String(idx + 1).padStart(2, '0')),
+          ' / ' + String(d.total).padStart(2, '0'),
+        );
+        $('phases').classList.toggle('playing', playing);
+      }
+      let lastRead = '';
+      function render() {
+        describePlan();
+        status();
+        $('room').hidden = transcript;
+        $('transcript').hidden = !transcript;
+        $('mode').innerHTML = transcript ? icon('back') + 'Debate room' : icon('read') + 'Transcript';
+        if (transcript) {
+          showTranscript();
+          return;
+        }
+        const e = events()[idx],
+          p = e?.phase || d.current || d.phases[0];
+        drawSeats(e, p);
+        phases(p);
+        controls();
+        const signature = idx + ':' + events().length + ':' + d.status;
+        if (signature !== lastRead) {
+          read(e, p);
+          lastRead = signature;
+        }
+      }
+      function stop() {
+        clearTimeout(timer);
+        playing = false;
+      }
+      function choose(i) {
+        if (i < 0 || i > latest()) return;
+        stop();
+        initial = false;
+        following = false;
+        idx = i;
+        render();
+        if ($('reading').getBoundingClientRect().top < 0) $('reading').scrollIntoView({ block: 'start' });
+      }
+      function schedule() {
+        clearTimeout(timer);
+        if (!playing) return;
+        timer = setTimeout(
+          () => {
+            idx++;
+            if (idx >= latest()) {
+              idx = latest();
+              stop();
+            }
+            render();
+            schedule();
+          },
+          Number($('speed').value) * 1000,
+        );
+      }
+      $('play').onclick = () => {
+        if (playing) stop();
+        else {
+          following = false;
+          if (initial || idx === latest()) idx = 0;
+          initial = false;
+          playing = true;
+          schedule();
+        }
+        render();
+      };
+      $('speed').onchange = schedule;
+      $('prev').onclick = () => choose(idx - 1);
+      $('next').onclick = () => choose(idx + 1);
+      $('follow').onclick = () => {
+        stop();
+        following = !following;
+        if (following) idx = latest();
+        render();
+      };
+      $('mode').onclick = () => {
+        stop();
+        transcript = !transcript;
+        render();
+      };
+      document.addEventListener('keydown', (ev) => {
+        if (transcript || ev.target.tagName === 'SELECT' || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+          ev.preventDefault();
+          choose(idx + (ev.key === 'ArrowLeft' ? -1 : 1));
+        }
+        if (ev.code === 'Space' && ev.target === document.body) {
+          ev.preventDefault();
+          $('play').click();
+        }
+      });
+      let last = JSON.stringify(d),
+        failures = 0;
+      async function update() {
+        const ctl = new AbortController(),
+          timeout = setTimeout(() => ctl.abort(), 4500);
+        try {
+          const response = await fetch('state', {
+            cache: 'no-store',
+            signal: ctl.signal,
+            credentials: 'omit',
+            redirect: 'error',
+          });
+          if (!response.ok) throw Error('offline');
+          const changed = await response.json(),
+            signature = JSON.stringify(changed);
+          failures = 0;
+          if (last !== signature || lost) {
+            lost = false;
+            d = changed;
+            last = signature;
+            if (following) idx = latest();
+            render();
+          }
+        } catch {
+          failures++;
+          if (failures >= 2 && ['paused', 'blocked'].includes(d.status)) return;
+          if (failures >= 2 && !lost) {
+            lost = true;
+            render();
+          }
+        } finally {
+          clearTimeout(timeout);
+        }
+        if (d.status !== 'complete') setTimeout(update, failures ? Math.min(12000, 1500 * failures) : 850);
+      }
+      render();
+      if (watch && d.status !== 'complete') setTimeout(update, 450);
+    </script>
+  </body>
+</html>
